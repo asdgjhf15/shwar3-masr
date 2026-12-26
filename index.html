@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>شوارع مصر — لعبة عربيات</title>
+<style>
+@font-face{
+  font-family:'Cairo';
+  src:url('cairo-arabic.woff2') format('woff2');
+  font-weight:200 1000;font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF;
+}
+@font-face{
+  font-family:'Cairo';
+  src:url('cairo-latin.woff2') format('woff2');
+  font-weight:200 1000;font-display:swap;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12100e;
+  font-family:'Cairo',system-ui,-apple-system,sans-serif;color:#fff;
+  -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 0;pointer-events:none;z-index:5}
+.stat{background:rgba(18,16,14,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:6px 12px;display:flex;align-items:baseline;gap:6px;min-width:104px}
+.stat .k{font-size:11px;opacity:.7;font-weight:600}
+.stat .v{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat .u{font-size:10px;opacity:.6;font-weight:600}
+#pauseBtn{pointer-events:auto;background:rgba(18,16,14,.55);border:1px solid rgba(255,255,255,.12);
+  color:#fff;border-radius:14px;width:46px;height:38px;font-size:14px;backdrop-filter:blur(6px);font-family:inherit}
+#sub{position:fixed;top:calc(62px + env(safe-area-inset-top));left:0;right:0;text-align:center;
+  font-size:12px;font-weight:600;opacity:.85;z-index:5;pointer-events:none;
+  text-shadow:0 1px 6px rgba(0,0,0,.6)}
+
+#ctl{position:fixed;left:0;right:0;bottom:0;display:flex;direction:ltr;justify-content:space-between;align-items:flex-end;
+  padding:0 16px calc(16px + env(safe-area-inset-bottom));z-index:6;pointer-events:none}
+.pad{display:flex;gap:10px;pointer-events:auto;direction:ltr}
+.btn{width:72px;height:72px;border-radius:22px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(28,24,20,.55);backdrop-filter:blur(8px);color:#fff;font-size:26px;line-height:1;
+  display:flex;align-items:center;justify-content:center;font-family:inherit;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .06s,background .06s}
+.btn:active,.btn.on{background:rgba(255,196,64,.85);color:#231a08;transform:scale(.95);border-color:#ffc440}
+.btn.gas{background:rgba(40,90,50,.6);border-color:rgba(120,255,160,.35)}
+.btn.brake{background:rgba(90,35,30,.6);border-color:rgba(255,140,120,.3)}
+.btn.gas:active,.btn.gas.on{background:rgba(110,220,140,.9);color:#08230f}
+.btn.brake:active,.btn.brake.on{background:rgba(255,120,100,.9);color:#2a0a06}
+#horn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));
+  width:66px;height:66px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+  background:rgba(120,70,30,.6);backdrop-filter:blur(8px);color:#ffe6bd;font-family:inherit;
+  font-size:15px;font-weight:800;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#horn:active{background:rgba(255,170,70,.9);color:#2a1600;transform:translateX(-50%) scale(.95)}
+
+#overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,rgba(40,30,18,.72),rgba(10,9,7,.92));
+  backdrop-filter:blur(3px);padding:22px;text-align:center}
+#overlay.hide{display:none}
+.card{max-width:380px;width:100%}
+.logo{font-size:52px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+h1{margin:10px 0 6px;font-size:38px;font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(180deg,#ffe9b0,#f0a33c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{margin:0 0 18px;font-size:15px;line-height:1.65;opacity:.9}
+#startBtn{width:100%;padding:16px;border-radius:18px;border:0;font-family:inherit;font-size:20px;font-weight:800;
+  color:#231a08;background:linear-gradient(180deg,#ffd479,#f0a33c);box-shadow:0 8px 24px rgba(240,163,60,.35)}
+#startBtn:active{transform:scale(.98)}
+.hint{margin-top:16px;font-size:12.5px;line-height:1.9;opacity:.65}
+#loadTxt{font-size:13px;opacity:.7;margin-top:12px;min-height:18px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div class="stat"><span class="k">المسافة</span><span class="v" id="dist">0</span><span class="u">م</span></div>
+  <button id="pauseBtn" aria-label="إيقاف مؤقت">❚❚</button>
+  <div class="stat"><span class="k">السرعة</span><span class="v" id="spd">0</span><span class="u">كم/س</span></div>
+</div>
+<div id="sub"><span id="best">أفضل مسافة: 0 م</span> &nbsp;·&nbsp; <span id="ot">تجاوزات: 0</span></div>
+
+<div id="ctl">
+  <div class="pad">
+    <button class="btn" data-k="left" aria-label="شمال">◀</button>
+    <button class="btn" data-k="right" aria-label="يمين">▶</button>
+  </div>
+  <div class="pad">
+    <button class="btn brake" data-k="brake" aria-label="فرامل">▼</button>
+    <button class="btn gas" data-k="gas" aria-label="بنزين">▲</button>
+  </div>
+</div>
+<button id="horn">بوق</button>
+
+<div id="overlay">
+  <div class="card">
+    <div class="logo"><svg width="76" height="76" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M8 40h48l-4-12a6 6 0 0 0-6-4H18a6 6 0 0 0-6 4L8 40z" fill="#f0a33c"/>
+      <rect x="6" y="38" width="52" height="10" rx="4" fill="#ffe9b0"/>
+      <circle cx="17" cy="49" r="5" fill="#241a08"/><circle cx="47" cy="49" r="5" fill="#241a08"/>
+      <rect x="18" y="28" width="28" height="8" rx="2" fill="#2b1f0c" opacity=".55"/>
+      <rect x="24" y="16" width="16" height="5" rx="2" fill="#ffe9b0"/>
+    </svg></div>
+    <h1>شوارع مصر</h1>
+    <p>سواقة في شارع مصري: ميكروباصات، تكاتك، كارو، مطبات وحفر. كل ما توصل أبعد، كل ما الرقم يكبر.</p>
+    <button id="startBtn">يلا نسوق</button>
+    <div class="hint">الشمال واليمين للسواقة &nbsp;·&nbsp; ▲ بنزين &nbsp;·&nbsp; ▼ فرامل &nbsp;·&nbsp; بوق<br>لو على الكمبيوتر: الأسهم أو WASD، ومسافة = بوق</div>
+    <div id="loadTxt">بيتحمّل الشارع…</div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
