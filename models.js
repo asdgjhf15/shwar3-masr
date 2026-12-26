@@ -443,11 +443,11 @@ function bumpGeo() {
 function wireGeo() {
   return cgeo('wire', function () {
     var p = new Parts();
-    var ys = [7.4, 7.75, 8.1, 8.5];
+    var ys = [7.4, 7.75, 8.2];
     for (var k = 0; k < ys.length; k++) {
       p.box(0x1a1a18, 0, ys[k], rnd(-1, 1), 26, 0.05, 0.05, 0, 0, rnd(-0.02, 0.02));
-      p.box(0x24241f, rnd(-4, 4), ys[k] - 0.28, 0, 0.9, 0.22, 0.22);
     }
+    p.box(0x24241f, rnd(-4, 4), 7.9, 0, 0.55, 0.3, 0.3);
     return p.build();
   });
 }
@@ -464,6 +464,23 @@ function propCop() {
     p.box(0x2a2a26, 0, 1.62, 0, 0.34, 0.05, 0.34);
     p.box(0xf2f1e8, 0.42, 1.15, 0, 0.1, 0.5, 0.1, 0, 0, -0.5);
     p.box(0x1e2430, 0.7, 1.4, 0, 0.34, 0.34, 0.06);
+    return p.build();
+  });
+}
+
+function propMinaret() {
+  return cgeo('minaret', function () {
+    var p = new Parts();
+    var h = 22;
+    p.box(0xd8cbb0, 0, h / 2, 0, 2.4, h, 2.4);
+    p.box(0xc9b49b, 0, h * 0.55, 0, 3.0, 0.4, 3.0);
+    p.box(0xc9b49b, 0, h * 0.8, 0, 2.9, 0.35, 2.9);
+    p.box(0xd8cbb0, 0, h + 1.6, 0, 2.2, 3.2, 2.2);
+    p.sphere(0x2f7d4f, 0, h + 3.6, 0, 1.6, 1, 0.95, 1, 10, 6);
+    p.cyl(0xe8b23a, 0, h + 5.2, 0, 0.12, 1.4, 6);
+    p.box(0x2a2a26, 1.3, h * 0.78, 0, 0.5, 1.3, 0.7);
+    p.box(0x2a2a26, -1.3, h * 0.62, 0, 0.5, 1.3, 0.7);
+    p.box(0x1f1f1c, 0, h * 0.9, 1.35, 0.9, 1.1, 0.3);
     return p.build();
   });
 }

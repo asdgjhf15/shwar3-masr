@@ -143,7 +143,7 @@
       w.position.set(0, 0, wireCursor);
       scene.add(w);
       wires.push({ o: w, z: wireCursor });
-      wireCursor -= rnd(38, 75);
+      wireCursor -= rnd(75, 140);
     }
     for (var i = bumps.length - 1; i >= 0; i--) {
       if (bumps[i].z > state.z + 55) { scene.remove(bumps[i].o); bumps.splice(i, 1); }
@@ -170,13 +170,14 @@
     else if (kind === 'light') g = cgeo('tlight', propLight);
     else if (kind === 'vendor') g = cgeo('vendor', propVendor);
     else if (kind === 'cop') g = cgeo('cop', propCop);
+    else if (kind === 'minaret') g = cgeo('minaret', propMinaret);
     else if (kind === 'person') {
       var pc = pick([0xe8e4d6, 0x2b5a8a, 0x8a3a3a, 0x3a6b4a]);
       g = cgeo('person' + pc, function () { return propPerson(pc); });
     }
     if (!g) return;
     var m = new T.Mesh(g, MAT.flat);
-    var x = side * (kind === 'palm' || kind === 'lamp' || kind === 'light' ? rnd(6.9, 7.4) : rnd(7.4, 8.8));
+    var x = side * (kind === 'minaret' ? rnd(20, 26) : (kind === 'palm' || kind === 'lamp' || kind === 'light' ? rnd(6.9, 7.4) : rnd(7.4, 8.8)));
     m.position.set(x, 0.18, z);
     m.rotation.y = kind === 'person' ? rnd(0, 6.28) : (side > 0 ? -0.15 : 0.15) + rnd(-0.12, 0.12);
     scene.add(m);
@@ -227,13 +228,14 @@
     buildings.push({ o: g, z: z, dz: dz, deco: g.children[1] });
 
     /* street props in front of this building */
-    var n = Math.floor(rnd(0, 2));
+    var n = Math.floor(rnd(1, 3));
     for (var i = 0; i < n; i++) {
       var kind = pick(['palm', 'palm', 'kiosk', 'lamp', 'trash', 'cafe', 'vendor', 'person', 'person', 'trash', 'cop']);
       addProp(side, z - rnd(1, dz - 1), kind);
     }
     if (chance(0.12)) addBillboard(side, z - dz / 2);
     if (chance(0.35)) addProp(side, z - rnd(1, dz - 1), 'palm');
+    if (chance(0.3)) addProp(side, z - dz / 2, 'minaret');
     if (chance(0.1)) addProp(side, z - dz / 2, 'light');
 
     buildCursor[si] -= dz + rnd(1.5, 4);
